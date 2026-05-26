@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>体重管理</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 50%, #f0f9ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 640px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            padding: 32px;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header .icon {
+            font-size: 32px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .progress-section {
+            background: linear-gradient(135deg, #dcfce7 0%, #d1fae5 100%);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .progress-section.achieved {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            animation: celebrate 1s ease-in-out;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+
+        .progress-label {
+            color: #065f46;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .progress-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #059669;
+            line-height: 1.2;
+        }
+
+        .progress-section.achieved .progress-label {
+            color: #92400e;
+        }
+
+        .progress-section.achieved .progress-value {
+            color: #d97706;
+        }
+
+        .progress-sub {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #047857;
+        }
+
+        .progress-section.achieved .progress-sub {
+            color: #b45309;
+        }
+
+        .input-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 6px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 12px 44px 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+            transition: all 0.2s ease;
+            outline: none;
+            background: #f8fafc;
+        }
+
+        .input-wrapper input:focus {
+            border-color: #10b981;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .input-wrapper .unit {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 44px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: #475569;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chart-section {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .chart-container {
+            width: 100%;
+            position: relative;
+        }
+
+        canvas {
+            width: 100%;
+            height: 280px;
+            display: block;
+            border-radius: 8px;
+        }
+
+        .chart-legend {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.weight {
+            background: #3b82f6;
+        }
+
+        .legend-dot.target {
+            background: #f97316;
+            border: 2px dashed #f97316;
+            background: transparent;
+        }
+
+        .records-section {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        .records-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .records-count {
+            font-size: 12px;
+            font-weight: 500;
+            color: #64748b;
+            background: #e2e8f0;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .records-list {
+            max-height: 240px;
+            overflow-y: auto;
+        }
+
+        .records-list::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .records-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .records-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+
+        .record-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e2e8f0;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .record-item:last-child {
+            border-bottom: none;
+        }
+
+        .record-item.latest {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.08) 0%, transparent 100%);
+            margin: 0 -12px;
+            padding: 12px;
+            border-radius: 8px;
+            border-bottom: none;
+            margin-bottom: 8px;
+        }
+
+        .record-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .record-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3b82f6;
+        }
+
+        .record-item.latest .record-dot {
+            background: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+        }
+
+        .record-date {
+            font-size: 14px;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .record-item.latest .record-date::after {
+            content: ' 最新';
+            font-size: 11px;
+            background: #10b981;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-left: 6px;
+            font-weight: 500;
+        }
+
+        .record-weight {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .record-weight .unit {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 500;
+            margin-left: 2px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 24px 20px;
+                border-radius: 18px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .input-section {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-value {
+                font-size: 30px;
+            }
+
+            canvas {
+                height: 240px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><span class="icon">⚖️</span> 体重管理</h1>
+            <p>记录每一次变化，见证更好的自己</p>
+        </div>
+
+        <div class="progress-section" id="progressSection">
+            <div class="progress-label" id="progressLabel">开始记录你的体重吧</div>
+            <div class="progress-value" id="progressValue">--</div>
+            <div class="progress-sub" id="progressSub">设置目标体重并开始记录</div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="targetWeight">目标体重</label>
+                <div class="input-wrapper">
+                    <input type="number" id="targetWeight" step="0.1" min="30" max="200" placeholder="65.0">
+                    <span class="unit">kg</span>
+                </div>
+            </div>
+            <div class="input-group">
+                <label for="currentWeight">当前体重</label>
+                <div class="input-wrapper">
+                    <input type="number" id="currentWeight" step="0.1" min="30" max="200" placeholder="70.0">
+                    <span class="unit">kg</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn btn-primary" id="recordBtn">
+                <span>✓</span> 记录体重
+            </button>
+            <button class="btn btn-secondary" id="deleteBtn" disabled>
+                <span>🗑️</span> 删除最近
+            </button>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title">
+                <span>📊</span> 体重趋势
+            </div>
+            <div class="chart-container">
+                <canvas id="weightChart" width="600" height="280"></canvas>
+            </div>
+            <div class="chart-legend">
+                <div class="legend-item">
+                    <div class="legend-dot weight"></div>
+                    <span>体重记录</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot target"></div>
+                    <span>目标体重</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="records-section">
+            <div class="records-title">
+                <span>📝 历史记录</span>
+                <span class="records-count" id="recordsCount">0 条记录</span>
+            </div>
+            <div class="records-list" id="recordsList">
+                <div class="empty-state">
+                    <div class="icon">📋</div>
+                    <p>还没有记录，开始记录你的第一条数据吧</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'weightManagerData';
+
+        let appData = {
+            targetWeight: null,
+            weightRecords: []
+        };
+
+        const elements = {
+            targetWeight: document.getElementById('targetWeight'),
+            currentWeight: document.getElementById('currentWeight'),
+            recordBtn: document.getElementById('recordBtn'),
+            deleteBtn: document.getElementById('deleteBtn'),
+            progressSection: document.getElementById('progressSection'),
+            progressLabel: document.getElementById('progressLabel'),
+            progressValue: document.getElementById('progressValue'),
+            progressSub: document.getElementById('progressSub'),
+            recordsList: document.getElementById('recordsList'),
+            recordsCount: document.getElementById('recordsCount'),
+            canvas: document.getElementById('weightChart')
+        };
+
+        const ctx = elements.canvas.getContext('2d');
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appData = JSON.parse(saved);
+                }
+            } catch (e) {
+                console.error('加载数据失败:', e);
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+            } catch (e) {
+                console.error('保存数据失败:', e);
+            }
+        }
+
+        function getTodayDate() {
+            const now = new Date();
+            return now.toISOString().split('T')[0];
+        }
+
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            const month = date.getMonth() + 1;
+            const day = date.getDate();
+            return `${month}月${day}日`;
+        }
+
+        function addWeightRecord(weight) {
+            const record = {
+                date: getTodayDate(),
+                weight: parseFloat(weight.toFixed(1))
+            };
+
+            const existingIndex = appData.weightRecords.findIndex(r => r.date === record.date);
+            if (existingIndex >= 0) {
+                appData.weightRecords[existingIndex] = record;
+            } else {
+                appData.weightRecords.push(record);
+            }
+
+            appData.weightRecords.sort((a, b) => new Date(a.date) - new Date(b.date));
+            saveData();
+        }
+
+        function deleteLastRecord() {
+            if (appData.weightRecords.length > 0) {
+                appData.weightRecords.pop();
+                saveData();
+            }
+        }
+
+        function getLatestRecord() {
+            if (appData.weightRecords.length === 0) return null;
+            return appData.weightRecords[appData.weightRecords.length - 1];
+        }
+
+        function updateProgressDisplay() {
+            const target = appData.targetWeight;
+            const latest = getLatestRecord();
+
+            if (!target) {
+                elements.progressLabel.textContent = '开始记录你的体重吧';
+                elements.progressValue.textContent = '--';
+                elements.progressSub.textContent = '设置目标体重并开始记录';
+                elements.progressSection.classList.remove('achieved');
+                return;
+            }
+
+            if (!latest) {
+                elements.progressLabel.textContent = '目标体重已设置';
+                elements.progressValue.textContent = `${target} kg`;
+                elements.progressSub.textContent = '输入当前体重开始记录';
+                elements.progressSection.classList.remove('achieved');
+                return;
+            }
+
+            const diffAbs = Math.abs(latest.weight - target).toFixed(1);
+
+            if (latest.weight > target) {
+                elements.progressLabel.textContent = '距目标还需减重';
+                elements.progressValue.textContent = `${diffAbs} kg`;
+                elements.progressSub.textContent = `当前: ${latest.weight} kg，目标: ${target} kg`;
+                elements.progressSection.classList.remove('achieved');
+            } else if (latest.weight < target) {
+                elements.progressLabel.textContent = '距目标还需增重';
+                elements.progressValue.textContent = `${diffAbs} kg`;
+                elements.progressSub.textContent = `当前: ${latest.weight} kg，目标: ${target} kg`;
+                elements.progressSection.classList.remove('achieved');
+            } else {
+                elements.progressLabel.textContent = '已达成目标体重！';
+                elements.progressValue.textContent = `${latest.weight} kg`;
+                elements.progressSub.textContent = `目标体重: ${target} kg，继续保持！`;
+                elements.progressSection.classList.add('achieved');
+            }
+        }
+
+        function updateRecordList() {
+            const records = appData.weightRecords;
+            elements.recordsCount.textContent = `${records.length} 条记录`;
+
+            if (records.length === 0) {
+                elements.recordsList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">📋</div>
+                        <p>还没有记录，开始记录你的第一条数据吧</p>
+                    </div>
+                `;
+                elements.deleteBtn.disabled = true;
+                return;
+            }
+
+            elements.deleteBtn.disabled = false;
+
+            const reversedRecords = [...records].reverse();
+            const html = reversedRecords.map((record, index) => {
+                const isLatest = index === 0;
+                return `
+                    <div class="record-item ${isLatest ? 'latest' : ''}">
+                        <div class="record-left">
+                            <div class="record-dot"></div>
+                            <div class="record-date">${formatDate(record.date)}</div>
+                        </div>
+                        <div class="record-weight">${record.weight}<span class="unit">kg</span></div>
+                    </div>
+                `;
+            }).join('');
+
+            elements.recordsList.innerHTML = html;
+        }
+
+        function drawChart() {
+            const canvas = elements.canvas;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.height * dpr;
+            ctx.scale(dpr, dpr);
+
+            const width = rect.width;
+            const height = rect.height;
+            const padding = { top: 20, right: 20, bottom: 40, left: 50 };
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const records = appData.weightRecords;
+            const target = appData.targetWeight;
+
+            if (records.length === 0 && !target) {
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('记录体重后显示趋势图', width / 2, height / 2);
+                return;
+            }
+
+            let allWeights = records.map(r => r.weight);
+            if (target) allWeights.push(target);
+
+            if (allWeights.length === 0) return;
+
+            const minWeight = Math.min(...allWeights) - 1;
+            const maxWeight = Math.max(...allWeights) + 1;
+            const weightRange = maxWeight - minWeight;
+
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+
+            const ySteps = 5;
+            for (let i = 0; i <= ySteps; i++) {
+                const y = padding.top + (chartHeight / ySteps) * i;
+                const weight = maxWeight - (weightRange / ySteps) * i;
+
+                ctx.beginPath();
+                ctx.moveTo(padding.left, y);
+                ctx.lineTo(width - padding.right, y);
+                ctx.stroke();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '11px sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(weight.toFixed(1), padding.left - 8, y + 4);
+            }
+
+            if (target) {
+                const targetY = padding.top + chartHeight * ((maxWeight - target) / weightRange);
+
+                ctx.setLineDash([6, 4]);
+                ctx.strokeStyle = '#f97316';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(padding.left, targetY);
+                ctx.lineTo(width - padding.right, targetY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#f97316';
+                ctx.font = 'bold 11px sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(`目标 ${target}kg`, padding.left + 6, targetY - 6);
+            }
+
+            if (records.length > 0) {
+                const xStep = records.length > 1
+                    ? chartWidth / (records.length - 1)
+                    : 0;
+
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                if (records.length === 1) {
+                    const x = padding.left + chartWidth / 2;
+                    const y = padding.top + chartHeight * ((maxWeight - records[0].weight) / weightRange);
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                } else {
+                    ctx.beginPath();
+                    records.forEach((record, i) => {
+                        const x = padding.left + xStep * i;
+                        const y = padding.top + chartHeight * ((maxWeight - record.weight) / weightRange);
+                        if (i === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                    });
+                    ctx.stroke();
+                }
+
+                records.forEach((record, i) => {
+                    const x = records.length === 1
+                        ? padding.left + chartWidth / 2
+                        : padding.left + xStep * i;
+                    const y = padding.top + chartHeight * ((maxWeight - record.weight) / weightRange);
+
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'white';
+                    ctx.beginPath();
+                    ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    const isFirst = i === 0;
+                    const isLast = i === records.length - 1;
+                    const showEvery = Math.max(1, Math.ceil(records.length / 7));
+                    const shouldShowLabel = isFirst || isLast || i % showEvery === 0;
+
+                    if (shouldShowLabel) {
+                        ctx.fillStyle = '#64748b';
+                        ctx.font = '10px sans-serif';
+                        ctx.textAlign = 'center';
+                        const dateParts = record.date.split('-');
+                        ctx.fillText(`${dateParts[1]}/${dateParts[2]}`, x, height - padding.bottom + 18);
+                    }
+                });
+            }
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(padding.left, padding.top);
+            ctx.lineTo(padding.left, height - padding.bottom);
+            ctx.lineTo(width - padding.right, height - padding.bottom);
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(14, height / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('体重 (kg)', 0, 0);
+            ctx.restore();
+        }
+
+        function renderAll() {
+            updateProgressDisplay();
+            updateRecordList();
+            drawChart();
+        }
+
+        elements.recordBtn.addEventListener('click', () => {
+            const targetVal = parseFloat(elements.targetWeight.value);
+            const currentVal = parseFloat(elements.currentWeight.value);
+
+            if (isNaN(targetVal) || targetVal < 30 || targetVal > 200) {
+                alert('请输入有效的目标体重（30-200 kg）');
+                elements.targetWeight.focus();
+                return;
+            }
+
+            if (isNaN(currentVal) || currentVal < 30 || currentVal > 200) {
+                alert('请输入有效的当前体重（30-200 kg）');
+                elements.currentWeight.focus();
+                return;
+            }
+
+            appData.targetWeight = parseFloat(targetVal.toFixed(1));
+            addWeightRecord(currentVal);
+            elements.currentWeight.value = '';
+            elements.currentWeight.focus();
+            renderAll();
+        });
+
+        elements.deleteBtn.addEventListener('click', () => {
+            if (appData.weightRecords.length === 0) return;
+
+            const latest = getLatestRecord();
+            if (confirm(`确定要删除 ${formatDate(latest.date)} 的记录 ${latest.weight}kg 吗？`)) {
+                deleteLastRecord();
+                renderAll();
+            }
+        });
+
+        elements.targetWeight.addEventListener('change', () => {
+            const val = parseFloat(elements.targetWeight.value);
+            if (!isNaN(val) && val >= 30 && val <= 200) {
+                appData.targetWeight = parseFloat(val.toFixed(1));
+                saveData();
+                renderAll();
+            }
+        });
+
+        elements.currentWeight.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                elements.recordBtn.click();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            drawChart();
+        });
+
+        function init() {
+            loadData();
+            if (appData.targetWeight) {
+                elements.targetWeight.value = appData.targetWeight;
+            }
+            renderAll();
+        }
+
+        init();
+    </script>
+</body>
+</html>
